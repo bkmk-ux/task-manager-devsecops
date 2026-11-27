@@ -101,7 +101,7 @@ pipeline {
 
                 sh '''
                     docker run --rm --network host \
-			--user "$(id -u):$(id -g)"
+			--user "$(id -u):$(id -g)"\
                         -v "$WORKSPACE:/zap/wrk/:rw" \
                         ghcr.io/zaproxy/zaproxy:stable \
                         zap-baseline.py \
