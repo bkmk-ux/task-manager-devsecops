@@ -16,7 +16,7 @@ pipeline {
                 dependencyCheck(
                     additionalArguments: '--scan ./ --format XML --format HTML',
                     odcInstallation: 'Dependency-Check',
-		    nvdCredentialsId: 'nvd-api-key'
+                    nvdCredentialsId: 'nvd-api-key'
                 )
 
                 dependencyCheckPublisher(
@@ -32,11 +32,32 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker image...'
+                sh 'docker build -t task-manager:1.0 .'
+            }
+        }
+
+        stage('Trivy Image Scan') {
+            steps {
+                echo 'Scanning Docker image for vulnerabilities...'
+
+                sh '''
+                    trivy image \
+                        --timeout 20m \
+                        --severity HIGH,CRITICAL \
+                        --exit-code 1 \
+                        task-manager:1.0
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests, Dependency-Check and SonarQube completed successfully!'
+            echo 'Build, tests, Dependency-Check, SonarQube and Trivy completed successfully!'
         }
 
         failure {
