@@ -95,6 +95,24 @@ pipeline {
                 '''
             }
         }
+	        stage('OWASP ZAP DAST') {
+            steps {
+                echo 'Running OWASP ZAP baseline security scan...'
+
+                sh '''
+                    docker run --rm --network host \
+                        -v "$WORKSPACE:/zap/wrk/:rw" \
+                        ghcr.io/zaproxy/zaproxy:stable \
+                        zap-baseline.py \
+                        -t http://192.168.49.2:30080 \
+                        -m 1 \
+                        -I \
+                        -r zap-report.html
+                '''
+
+                archiveArtifacts artifacts: 'zap-report.html', fingerprint: true
+            }
+        }
     }
 
     post {
