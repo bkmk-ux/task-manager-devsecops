@@ -1,7 +1,9 @@
+
 pipeline {
     agent any
 
     stages {
+
         stage('Build and Test') {
             steps {
                 echo 'Building Task Manager...'
@@ -53,8 +55,8 @@ pipeline {
                 '''
             }
         }
-    
-	 stage('Docker Hub Push') {
+
+        stage('Docker Hub Push') {
             steps {
                 echo 'Publishing Docker image to Docker Hub...'
 
@@ -78,10 +80,26 @@ pipeline {
                 }
             }
         }
-	}
+
+        stage('Kubernetes Deployment') {
+            steps {
+                echo 'Deploying Task Manager to Kubernetes...'
+
+                sh '''
+                    kubectl apply -f k8s/deployment.yaml
+                    kubectl apply -f k8s/service.yaml
+
+                    kubectl rollout restart deployment/task-manager
+
+                    kubectl rollout status deployment/task-manager --timeout=180s
+                '''
+            }
+        }
+    }
+
     post {
         success {
-            echo 'Build, tests, security scans and Docker Hub publishing completed successfully!'
+            echo 'Build, tests, security scans, Docker Hub publishing and Kubernetes deployment completed successfully!'
         }
 
         failure {
