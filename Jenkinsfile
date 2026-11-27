@@ -53,11 +53,35 @@ pipeline {
                 '''
             }
         }
-    }
+    
+	 stage('Docker Hub Push') {
+            steps {
+                echo 'Publishing Docker image to Docker Hub...'
 
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USERNAME',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
+                        docker tag task-manager:1.0 \
+                            "$DOCKERHUB_USERNAME/task-manager:1.0"
+
+                        docker push "$DOCKERHUB_USERNAME/task-manager:1.0"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+	}
     post {
         success {
-            echo 'Build, tests, Dependency-Check, SonarQube and Trivy completed successfully!'
+            echo 'Build, tests, security scans and Docker Hub publishing completed successfully!'
         }
 
         failure {
