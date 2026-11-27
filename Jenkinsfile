@@ -95,12 +95,13 @@ pipeline {
                 '''
             }
         }
-	        stage('OWASP ZAP DAST') {
+        stage('OWASP ZAP DAST') {
             steps {
                 echo 'Running OWASP ZAP baseline security scan...'
 
                 sh '''
                     docker run --rm --network host \
+			--user "$(id -u):$(id -g)"
                         -v "$WORKSPACE:/zap/wrk/:rw" \
                         ghcr.io/zaproxy/zaproxy:stable \
                         zap-baseline.py \
