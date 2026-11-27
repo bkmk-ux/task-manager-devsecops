@@ -9,6 +9,21 @@ pipeline {
             }
         }
 
+        stage('OWASP Dependency-Check') {
+            steps {
+                echo 'Scanning dependencies for vulnerabilities...'
+
+                dependencyCheck(
+                    additionalArguments: '--scan ./ --format XML --format HTML',
+                    odcInstallation: 'Dependency-Check'
+                )
+
+                dependencyCheckPublisher(
+                    pattern: '**/dependency-check-report.xml'
+                )
+            }
+        }
+
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
@@ -20,7 +35,7 @@ pipeline {
 
     post {
         success {
-            echo 'Build, tests and SonarQube analysis completed successfully!'
+            echo 'Build, tests, Dependency-Check and SonarQube completed successfully!'
         }
 
         failure {
