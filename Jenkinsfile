@@ -15,7 +15,8 @@ pipeline {
 
                 dependencyCheck(
                     additionalArguments: '--scan ./ --format XML --format HTML',
-                    odcInstallation: 'Dependency-Check'
+                    odcInstallation: 'Dependency-Check',
+		    nvdCredentialsId: 'nvd-api-key'
                 )
 
                 dependencyCheckPublisher(
