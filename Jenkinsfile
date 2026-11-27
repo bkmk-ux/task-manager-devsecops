@@ -95,26 +95,28 @@ pipeline {
                 '''
             }
         }
-        stage('OWASP ZAP DAST') {
-            steps {
-                echo 'Running OWASP ZAP baseline security scan...'
+	stage('OWASP ZAP DAST') {
+		steps {
+	        echo 'Running OWASP ZAP baseline security scan...'
 
-                sh '''
-                    docker run --rm --network host \
-			--user "$(id -u):$(id -g)"\
-			-e HOME=/zap/wrk \
-                        -v "$WORKSPACE:/zap/wrk/:rw" \
-                        ghcr.io/zaproxy/zaproxy:stable \
-                        zap-baseline.py \
-                        -t http://192.168.49.2:30080 \
-                        -m 1 \
-                        -I \
-                        -r zap-report.html
-                '''
+			sh '''
+            mkdir -p "$WORKSPACE/zap-work"
 
-                archiveArtifacts artifacts: 'zap-report.html', fingerprint: true
-            }
-        }
+            docker run --rm --network host \
+                -v "$WORKSPACE/zap-work:/zap/wrk/:rw" \
+                ghcr.io/zaproxy/zaproxy:stable \
+                zap-baseline.py \
+                -t http://192.168.49.2:30080 \
+                -m 1 \
+                -I \
+                -r zap-report.html
+
+            cp "$WORKSPACE/zap-work/zap-report.html" "$WORKSPACE/zap-report.html"
+        '''
+
+        archiveArtifacts artifacts: 'zap-report.html', fingerprint: true
+    }
+}
     }
 
     post {
